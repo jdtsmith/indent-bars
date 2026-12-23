@@ -205,8 +205,10 @@ node (or larger).
 If no spanning node is found, nil is returned."
   (when-let* ((start (treesit-node-start node))
 	      (end (if start-only start (treesit-node-end node)))
-	      (nodes (treesit-query-capture indent-bars-ts--parser query
-					    start end t)))
+	      ;; Every node which spans START..END overlaps with START.
+	      (nodes (treesit-query-capture indent-bars-ts--parser query start
+					    (if spanning (min end (1+ start)) end)
+					    t)))
     (cond ((eq spanning 'innermost)
 	   (cl-loop for n in (nreverse nodes)
 		    if (and (or (eq n node)
